@@ -2,7 +2,13 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const syllabusCode=fs.readFileSync('study-syllabus.js','utf8');
 const code=fs.readFileSync('study-plan.js','utf8');
-const context={window:{},Date,Intl,Number,String,Array,Math,Set,Map};
+/* Fixar o relógio do teste na semana da amostra, sem alterar o relógio da aplicação. */
+const fixtureTime=Date.parse('2026-11-09T15:00:00Z');
+class FixtureDate extends Date {
+ constructor(...args){super(...(args.length?args:[fixtureTime]));}
+ static now(){return fixtureTime;}
+}
+const context={window:{},Date:FixtureDate,Intl,Number,String,Array,Math,Set,Map};
 vm.runInNewContext(syllabusCode,context,{filename:'study-syllabus.js'});
 vm.runInNewContext(code,context,{filename:'study-plan.js'});
 const P=context.window.FOCO_PLAN;
