@@ -3,7 +3,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0d1623;--card:#142235;--line:#2b3c51;--ink:#f1f5fa;--muted:#a6b7cb;--accent:#67e8ba}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:850px;margin:auto;padding:24px 16px 36px;padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(36px,env(safe-area-inset-bottom))}header{display:flex;align-items:center;gap:13px;margin-bottom:22px}.logo{width:44px;height:44px;background:var(--accent);color:#10271f;border-radius:14px;display:grid;place-items:center;font-size:25px;font-weight:800}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-1px}h2{font-size:17px;margin-bottom:13px}small,.muted{color:var(--muted);font-size:13px}.layout{display:grid;gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}.full{grid-column:1/-1}label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}input,select,button{font:inherit}input,select{width:100%;min-width:0;background:#0d1928;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--ink);outline:none;font-size:16px}input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}button{cursor:pointer;border:1px solid var(--line);color:var(--ink);background:#1c2d42;border-radius:9px;padding:8px 12px;min-height:40px}button:hover,button.active{border-color:var(--accent);color:var(--accent)}.actions{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:15px}.hero{background:linear-gradient(145deg,#173b38,#142235 75%);border-color:#31554f}.hero .amount{font-size:clamp(32px,8vw,46px);font-weight:800;letter-spacing:-1.6px;color:var(--accent);font-variant-numeric:tabular-nums;margin:4px 0 0;overflow-wrap:anywhere}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 14px}.stats div{border-top:1px solid var(--line);padding-top:10px;min-width:0}.stats strong{display:block;font-size:17px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.bar{display:flex;height:9px;background:#506178;border-radius:9px;overflow:hidden;margin:8px 0}.bar span{background:var(--accent)}.legend{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:5px}.dot.interest{background:#506178}table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:11px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left;width:21%}th{color:var(--muted);font-weight:500}tr.active{color:var(--accent);font-weight:700}tr:last-child td{border-bottom:0}.error{color:#fda4af;font-size:13px;margin-top:12px}.footer{margin:14px 3px;color:var(--muted);font-size:12px}.hidden,[hidden]{display:none!important}@media(min-width:700px){.layout{grid-template-columns:1fr 1fr;align-items:start}.compare{grid-column:1/-1}}
 </style></head><body><main>
-<header><div class="logo" aria-hidden="true">$</div><div><h1>Financia</h1><p class="muted">Simulador de financiamento</p></div></header>
+<header><div class="logo" aria-hidden="true">$</div><div><h1>Financia</h1><p class="muted">Financiamento e custo de ter um carro</p></div></header>
 <div class="layout"><section class="card"><h2>Configure sua simulação</h2><div class="fields">
 <div class="full"><label for="price">Valor do bem (R$)</label><input id="price" inputmode="decimal" value="100000"></div>
 <div><label for="discount">Desconto (%)</label><input id="discount" inputmode="decimal" value="0"></div>
@@ -13,7 +13,23 @@
 <div class="full"><div class="chips" id="terms" aria-label="Prazos rápidos"><button type="button" data-term="12">12x</button><button type="button" data-term="24">24x</button><button type="button" data-term="36">36x</button><button type="button" data-term="48">48x</button><button type="button" data-term="60">60x</button><button type="button" data-term="72">72x</button></div></div></div>
 <p id="error" class="error" role="status" hidden></p><div class="actions"><small>Atualiza automaticamente</small><button type="button" id="reset">Limpar</button></div></section>
 <section class="card hero" aria-live="polite"><p class="muted" id="installLabel">Parcela mensal estimada</p><p class="amount" id="payment">—</p><small id="subtitle"></small><div class="stats"><div><small>Preço com desconto</small><strong id="net">—</strong></div><div><small>Valor financiado</small><strong id="principal">—</strong></div><div><small>Juros totais</small><strong id="interest">—</strong></div><div><small>Total com entrada</small><strong id="total">—</strong></div></div><div class="bar" aria-hidden="true"><span id="principalBar"></span></div><div class="legend"><small><i class="dot"></i>Capital financiado</small><small><i class="dot interest"></i>Juros</small></div></section>
-<section class="card compare"><h2>Compare os prazos</h2><table><thead><tr><th>Prazo</th><th>Parcela</th><th>Juros</th><th>Total c/ entrada</th></tr></thead><tbody id="comparison"></tbody></table></section></div>
+<section class="card compare" id="ownership"><h2>Custo de manter o carro</h2><p class="muted" style="margin-bottom:14px">Simule quanto reservar por mês além da parcela.</p>
+<div class="fields">
+<div><label for="condition">Condição do veículo</label><select id="condition"><option value="new">Novo / zero km</option><option value="used">Usado / seminovo</option></select></div>
+<div><label for="taxRate">Alíquota IPVA (% ao ano)</label><input id="taxRate" inputmode="decimal" value="4"></div>
+<div class="full"><label for="taxBase">Base do IPVA (R$) — opcional</label><input id="taxBase" inputmode="decimal" placeholder="Automática pelo preço do carro"><small id="taxHint"></small></div>
+<div><label for="insuranceRate">Seguro (% ao ano)</label><input id="insuranceRate" inputmode="decimal" value="5"></div>
+<div><label for="insuranceQuote">Seguro cotado (R$/ano)</label><input id="insuranceQuote" inputmode="decimal" placeholder="Opcional"></div>
+<div><label for="maintenance">Manutenção (R$/mês)</label><input id="maintenance" inputmode="decimal" placeholder="120"><small id="maintenanceHint"></small></div>
+<div><label for="fuel">Combustível (R$/mês)</label><input id="fuel" inputmode="decimal" placeholder="Opcional"></div>
+<div class="full"><label for="licensing">Licenciamento e outras taxas (R$/ano)</label><input id="licensing" inputmode="decimal" placeholder="Opcional"></div>
+</div>
+<p class="error" id="costError" role="status" hidden></p>
+<div style="margin-top:18px;overflow:auto"><table><thead><tr><th style="width:40%">Despesa</th><th>Por mês</th><th>Por ano</th></tr></thead><tbody id="costRows"></tbody></table></div>
+<div class="stats"><div><small>Manter o carro / mês</small><strong id="runningMonthly">—</strong></div><div><small>Manter o carro / ano</small><strong id="runningAnnual">—</strong></div></div>
+<div class="card hero" style="padding:14px"><p class="muted">Custo mensal total (parcela + despesas)</p><p class="amount" id="allMonthly" style="font-size:clamp(27px,7vw,40px)">—</p><small id="costDetail"></small></div>
+<p class="footer">IPVA anualizado (não é o calendário de pagamento); no ano de compra de um zero km pode ser proporcional aos dias restantes. Para usados, consulte a base oficial da SEF/MG. Seguro de 5% é apenas uma hipótese inicial, não cotação. Reservas de manutenção são estimativas, não preços de revisão: mesmo zero km exige revisões, filtros e itens de desgaste. Campos opcionais vazios não entram no total. Não inclui depreciação, estacionamento ou pedágios. <a href="https://www.fazenda.mg.gov.br/empresas/impostos/ipva/calculo.html" style="color:var(--accent)" target="_blank" rel="noopener">Regra do IPVA em MG</a>.</p>
+</section><section class="card compare"><h2>Compare os prazos</h2><table><thead><tr><th>Prazo</th><th>Parcela</th><th>Juros</th><th>Total c/ entrada</th></tr></thead><tbody id="comparison"></tbody></table></section></div>
 <p class="footer">Tabela Price, parcelas fixas e juros compostos. Valores estimados: o CET pode incluir IOF, seguros e outras despesas não informadas. Taxas rápidas são exemplos, não ofertas bancárias. Os dados ficam apenas neste navegador.</p></main>
 <script>
 "use strict";
@@ -22,8 +38,33 @@ const parse=(v,money=false)=>{v=v.trim().replace(/\s|R\$/g,"");if(!v)return NaN;
 const $=id=>document.getElementById(id), ids=["price","discount","entry","rate","term","fees"], defaults=ids.map(id=>$(id).value), key="financia-simulador-v1";
 const brl=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}), pct=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:4});
 try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved)&&saved.length===ids.length&&saved.every(v=>typeof v==="string"))ids.forEach((id,i)=>$(id).value=saved[i]);}catch(e){}
+const costIds=["condition","taxRate","taxBase","insuranceRate","insuranceQuote","maintenance","fuel","licensing"],costDefaults=costIds.map(id=>$(id).value),costKey="financia-custos-v1";
+try{const saved=JSON.parse(localStorage.getItem(costKey));if(Array.isArray(saved)&&saved.length===costIds.length&&saved.every(v=>typeof v==="string"))costIds.forEach((id,i)=>$(id).value=saved[i]);}catch(e){}
+if(!["new","used"].includes($("condition").value))$("condition").value="new";
+function renderOwnership(installment=null){
+ const p=parse($("price").value,true),d=parse($("discount").value),isNew=$("condition").value==="new";
+ const validPrice=Number.isFinite(p)&&p>0&&p<=1e10&&Number.isFinite(d)&&d>=0&&d<=100;
+ const net=validPrice?p*(1-d/100):NaN, defaultBase=isNew?net:p, reserve=isNew?120:300;
+ $("maintenance").placeholder=String(reserve);
+ $("maintenanceHint").textContent=isNew?"Sugestão: R$ 120/mês para revisões e desgaste.":"Sugestão: R$ 300/mês para revisões e imprevistos.";
+ $("taxHint").textContent=isNew?"Novo: estimativa pelo preço com desconto (nota fiscal).":"Usado: preço informado como aproximação do valor venal oficial.";
+ const val=(id,fallback,money=true)=>$(id).value.trim()===""?fallback:parse($(id).value,money);
+ const base=val("taxBase",defaultBase), tax=val("taxRate",NaN,false), insurance=val("insuranceRate",NaN,false), quote=val("insuranceQuote",null), maintenance=val("maintenance",reserve),fuel=val("fuel",0),licensing=val("licensing",0);
+ try{localStorage.setItem(costKey,JSON.stringify(costIds.map(id=>$(id).value)))}catch(e){}
+ $("costRows").replaceChildren();["runningMonthly","runningAnnual","allMonthly"].forEach(id=>$(id).textContent="—");$("costDetail").textContent="";
+ const valid=validPrice&&[base,tax,maintenance,fuel,licensing].every(v=>Number.isFinite(v)&&v>=0)&&tax<=100&&(quote===null?Number.isFinite(insurance)&&insurance>=0&&insurance<=100:Number.isFinite(quote)&&quote>=0);
+ $("costError").hidden=valid;
+ if(!valid){$("costError").textContent="Confira o preço, desconto e os valores de despesas. Percentuais devem ficar entre 0 e 100.";return}
+ const annualTax=base*tax/100,annualInsurance=quote===null?net*insurance/100:quote;
+ const rows=[["IPVA",annualTax],["Seguro",annualInsurance],["Manutenção",maintenance*12],["Combustível",fuel*12],["Licenciamento / taxas",licensing]];
+ let sum=0;
+ for(const [label,annual] of rows){sum+=annual;const tr=document.createElement("tr");for(const value of [label,brl.format(annual/12),brl.format(annual)]){const td=document.createElement("td");td.textContent=value;tr.append(td)}$("costRows").append(tr)}
+ $("runningMonthly").textContent=brl.format(sum/12);$("runningAnnual").textContent=brl.format(sum);
+ if(installment!==null&&Number.isFinite(installment)){$("allMonthly").textContent=brl.format(installment+sum/12);$("costDetail").textContent=brl.format(installment)+" de parcela + "+brl.format(sum/12)+" de despesas mensais."}else{$("costDetail").textContent="Preencha os dados do financiamento para ver o total com parcela."}
+}
 function showError(msg){$("error").textContent=msg;$("error").hidden=false;["payment","net","principal","interest","total"].forEach(id=>$(id).textContent="—");$("subtitle").textContent="";$("principalBar").style.width="0%";$("comparison").replaceChildren();}
 function render(){
+ renderOwnership();
  const [p,d,e,r,n,f]=ids.map(id=>parse($(id).value,["price","entry","fees"].includes(id)));
  document.querySelectorAll("[data-rate]").forEach(b=>{const active=parse(b.dataset.rate)===r;b.classList.toggle("active",active);b.setAttribute("aria-pressed",active)});
  document.querySelectorAll("[data-term]").forEach(b=>{const active=Number(b.dataset.term)===n;b.classList.toggle("active",active);b.setAttribute("aria-pressed",active)});
@@ -35,10 +76,12 @@ function render(){
  for(const [id,v] of [["net",net],["principal",principal],["interest",interest],["total",paid+e]])$(id).textContent=brl.format(v);
  $("principalBar").style.width=(paid?100*principal/paid:0)+"%";
  $("comparison").replaceChildren();for(const t of [...new Set([12,24,36,48,60,72,n])].sort((a,b)=>a-b)){const payment=calc(principal,rate,t),sum=payment*t,tr=document.createElement("tr");if(t===n)tr.className="active";for(const v of [t+"x",brl.format(payment),brl.format(Math.max(0,sum-principal)),brl.format(sum+e)]){const td=document.createElement("td");td.textContent=v;tr.append(td)}$("comparison").append(tr)}
+ renderOwnership(installment);
  try{localStorage.setItem(key,JSON.stringify(ids.map(id=>$(id).value)))}catch(e){}
 }
 ids.forEach(id=>$(id).addEventListener("input",render));
+costIds.forEach(id=>$(id).addEventListener(id==="condition"?"change":"input",render));
 document.querySelectorAll("[data-rate]").forEach(b=>b.addEventListener("click",()=>{$("rate").value=b.dataset.rate;render()}));
 document.querySelectorAll("[data-term]").forEach(b=>b.addEventListener("click",()=>{$("term").value=b.dataset.term;render()}));
-$("reset").addEventListener("click",()=>{ids.forEach((id,i)=>$(id).value=defaults[i]);render()});render();
+$("reset").addEventListener("click",()=>{ids.forEach((id,i)=>$(id).value=defaults[i]);costIds.forEach((id,i)=>$(id).value=costDefaults[i]);render()});render();
 </script></body></html>
